@@ -4,10 +4,12 @@ import { MercadoPagoConfig, Payment, Preference } from "mercadopago";
 // Step 2: Initialize the client object
 const client = new MercadoPagoConfig({
   accessToken: process.env.MP_TOKEN as string,
-  options: { timeout: 5000, idempotencyKey: "abc" },
+  options: { timeout: 5000 },
 });
 
-const BASE_URL = process.env.VERCEL_URL || "apx.school";
+// URL base de la app: en local es localhost, en prod la de Vercel
+const BASE_URL = process.env.APP_URL || "localhost:4004";
+const PROTOCOL = BASE_URL.startsWith("localhost") ? "http://" : "https://";
 
 // Step 3: Initialize the API object
 const pref = new Preference(client);
@@ -45,9 +47,9 @@ export async function createSingleProductPreference(
       ],
       // URL de redirección en los distintos casos
       back_urls: {
-        success: "https://" + BASE_URL + "/donate/success",
-        failure: "https://" + BASE_URL + "/donate/failure",
-        pending: "https://" + BASE_URL + "/donate/pending",
+        success: PROTOCOL + BASE_URL + "/donate/success",
+        failure: PROTOCOL + BASE_URL + "/donate/failure",
+        pending: PROTOCOL + BASE_URL + "/donate/pending",
       },
       // Esto puede ser el id o algún otro identificador
       // que te ayude a vincular este pago con el producto más adelante

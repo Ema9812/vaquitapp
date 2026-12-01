@@ -1,4 +1,8 @@
-type Purchase = {
+import { firestore } from "./firestore";
+
+const collection = firestore.collection("purchases");
+
+export type Purchase = {
   id: string;
   from: string;
   amount: number;
@@ -6,50 +10,41 @@ type Purchase = {
   date: Date;
   status: string;
 };
+
 export async function getConfirmedPayments(): Promise<Purchase[]> {
-  // Mock data
-  return [
-    {
-      id: "1",
-      from: "Pepito",
-      amount: 33000,
-      message: "Ahi te va mi aporte",
-      date: new Date(),
-      status: "confirmed",
-    },
-    {
-      id: "2",
-      from: "Juanita",
-      amount: 54000,
-      message: "Apoyo esta campaña",
-      date: new Date(),
-      status: "confirmed",
-    },
-    {
-      id: "3",
-      from: "Pepita",
-      amount: 60000,
-      message: "Ojalá que llegues",
-      date: new Date(),
-      status: "confirmed",
-    },
-  ];
+  const snap = await collection.where("status", "==", "confirmed").get();
+
+  const purchases = snap.docs.map((doc) => {
+    const data = doc.data();
+    return {
+      id: doc.id,
+      from: data.from,
+      amount: data.amount,
+      message: data.message,
+      // Firestore guarda las fechas como Timestamp, las pasamos a Date
+      date: data.date.toDate(),
+      status: data.status,
+    };
+  });
+
+  // ordenamos de la más nueva a la más vieja
+  return purchases.sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
 export async function createPurchase(
   newPurchInput: Pick<Purchase, "from" | "amount" | "message">
 ): Promise<string> {
-  const purchase = {
+  const ref = await collection.add({
     ...newPurchInput,
     date: new Date(),
     status: "pending",
-  };
-  // guardamos esta nueva purchase en la db y devolvemos el id
-  return "1234";
+  });
+  // el id que genera Firestore es el que viaja como external_reference a MP
+  return ref.id;
 }
 
-export function confirmPurchase(purchaseId: string) {
-  // confirmamos la compra en la DB
+export async function confirmPurchase(purchaseId: string) {
+  await collection.doc(purchaseId).update({ status: "confirmed" });
   console.log(`Purchase ${purchaseId} confirmed`);
   return true;
 }
