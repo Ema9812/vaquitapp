@@ -15,6 +15,7 @@ export function DonationForm() {
           type="text"
           placeholder="Tu nombre"
           name="name"
+          required
         />
       </div>
       <div className={styles.field}>
@@ -30,9 +31,11 @@ export function DonationForm() {
         <div className={styles.label}>Monto</div>
         <input
           className={styles.textField}
-          type="text"
+          type="number"
           name="amount"
           placeholder="10000"
+          min={1}
+          required
         />
       </div>
 
