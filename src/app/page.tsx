@@ -27,8 +27,8 @@ export default async function Home() {
           <div className={styles.goalTexts}>
             <h2 className={styles.goalTitle}>{campaign.title}</h2>
             <div className={styles.goalDonations}>
-              <span className={styles.totalDonations}>${totalDonations.toLocaleString()}</span>{" "}/{" "}
-              ${donationsGoal.toLocaleString()}
+              <span className={styles.totalDonations}>${totalDonations.toLocaleString("es-AR")}</span>{" "}/{" "}
+              ${donationsGoal.toLocaleString("es-AR")}
             </div>
             <div
               className={styles.goalProgressBar}
@@ -44,7 +44,7 @@ export default async function Home() {
               className={styles.donation}
             >
               <div className={styles.donationAmount}>
-                ${i.amount.toLocaleString()}
+                ${i.amount.toLocaleString("es-AR")}
               </div>
               <div className={styles.donationText}>
                 <span>
