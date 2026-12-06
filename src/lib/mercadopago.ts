@@ -9,7 +9,8 @@ const client = new MercadoPagoConfig({
 
 // URL base de la app: en local es localhost, en prod la de Vercel
 const BASE_URL = process.env.APP_URL || "localhost:4004";
-const PROTOCOL = BASE_URL.startsWith("localhost") ? "http://" : "https://";
+const IS_LOCAL = BASE_URL.startsWith("localhost");
+const PROTOCOL = IS_LOCAL ? "http://" : "https://";
 
 // Step 3: Initialize the API object
 const pref = new Preference(client);
@@ -51,6 +52,11 @@ export async function createSingleProductPreference(
         failure: PROTOCOL + BASE_URL + "/donate/failure",
         pending: PROTOCOL + BASE_URL + "/donate/pending",
       },
+      // A dónde avisa MP cuando cambia el estado del pago.
+      // En local no lo mandamos: MP no puede llegar a localhost.
+      notification_url: IS_LOCAL
+        ? undefined
+        : PROTOCOL + BASE_URL + "/api/webhooks/mp",
       // Esto puede ser el id o algún otro identificador
       // que te ayude a vincular este pago con el producto más adelante
       external_reference: options.transactionId,
