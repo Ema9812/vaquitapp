@@ -2,6 +2,7 @@ import { getCampaign } from "@/lib/campaign";
 import { DonationForm } from "./form";
 import styles from "./page.module.scss";
 import Link from "next/link";
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const campaign = await getCampaign();
