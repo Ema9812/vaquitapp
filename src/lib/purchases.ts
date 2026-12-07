@@ -43,8 +43,47 @@ export async function createPurchase(
   return ref.id;
 }
 
-export async function confirmPurchase(purchaseId: string) {
-  await collection.doc(purchaseId).update({ status: "confirmed" });
-  console.log(`Purchase ${purchaseId} confirmed`);
+// Datos del pago de Mercado Pago que guardamos junto a la donación (trazabilidad)
+export type PaymentInfo = {
+  paymentId: string;
+  status: string;
+  method?: string;
+  amount?: number;
+  approvedAt?: string;
+};
+
+// Devuelve true si confirmó la donación, false si no había nada para confirmar
+export async function confirmPurchase(
+  purchaseId: string,
+  payment: PaymentInfo
+): Promise<boolean> {
+  const ref = collection.doc(purchaseId);
+  const doc = await ref.get();
+
+  // 1. chequeamos que la donación exista antes de tocarla
+  if (!doc.exists) {
+    console.warn(`Purchase ${purchaseId} no existe, no se confirma nada`);
+    return false;
+  }
+
+  // 2. MP puede avisar varias veces del mismo pago: si ya está confirmada, no hacemos nada
+  if (doc.data().status === "confirmed") {
+    console.log(`Purchase ${purchaseId} ya estaba confirmada`);
+    return false;
+  }
+
+  // 3.
+  await ref.update({
+    status: "confirmed",
+    payment: {
+      id: payment.paymentId,
+      status: payment.status,
+      method: payment.method ?? null,
+      amount: payment.amount ?? null,
+      approvedAt: payment.approvedAt ? new Date(payment.approvedAt) : null,
+    },
+    confirmedAt: new Date(),
+  });
+  console.log(`Purchase ${purchaseId} confirmed (pago ${payment.paymentId})`);
   return true;
 }

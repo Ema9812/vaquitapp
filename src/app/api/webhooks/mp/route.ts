@@ -13,7 +13,18 @@ export async function POST(request: Request) {
       if (mpPayment.status === "approved") {
         console.log(`Payment ${mpPayment.id} approved`);
         const purchaseId = mpPayment.external_reference;
-        await confirmPurchase(purchaseId);
+
+        if (!purchaseId) {
+          console.warn(`Payment ${mpPayment.id} sin external_reference`);
+        } else {
+          await confirmPurchase(purchaseId, {
+            paymentId: String(mpPayment.id),
+            status: mpPayment.status,
+            method: mpPayment.payment_method_id,
+            amount: mpPayment.transaction_amount,
+            approvedAt: mpPayment.date_approved,
+          });
+        }
       }
     }
   } catch (error) {
